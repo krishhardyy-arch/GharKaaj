@@ -1,249 +1,175 @@
-# GharKaaj – Local Service Booking and Management Platform
+# GharKaaj
 
-A web-based platform where customers request local household services (electrician, plumber, appliance repair, etc.), suitable verified providers accept and quote, and the whole job – booking, arrival, service, **post-service payment**, review and history – is managed in one place.
+Local Service Booking and Management Platform
 
-> **Second Year Project (SYP)** · BSc (Hons) Computing · Itahari International College
-> **Student:** Krish Shah · **Supervisor:** Binu Rai · **Pathway:** Entrepreneurship
+This is my Second Year Project for BSc (Hons) Computing at Itahari International College. It is a full-stack web application where customers can request local home services, and verified technicians can accept the job, give a price, do the work and get paid.
 
----
-
-## Project status
-
-| Item | Status |
-|---|---|
-| Proposal | ✅ Submitted and approved |
-| Database design (ERD + SQL schema) | ✅ Done |
-| Authentication (register, login, JWT, role-based access, 3 dashboards) | ✅ Done and tested |
-| Wireframes (6 core screens: customer, provider, admin) | ✅ Done |
-| Remaining application development (Phase 1 onwards) | ⏳ Not started yet |
-
-This README is updated as each phase is completed.
-
----
+Student: Krish Shah
+Supervisor: Binu Rai
+Pathway: Entrepreneurship
 
 ## The problem
 
-When something breaks at home (a fan, a refrigerator, a pipe), most people do not know whom to call, whether the technician is genuine, whether they work in the area, or what it will cost. People depend on neighbours, relatives, phone contacts and social media, which gives no structure, no agreed price and no accountability.
+When a fan stops working or the refrigerator stops cooling, most people do not know who to call. They ask neighbours, relatives or friends, or search online. They cannot be sure the technician is genuine, whether he works in their area, or what the work will cost. There is no agreed price and no record of what was done.
 
-## The solution
+GharKaaj puts the whole process in one place. The customer describes the problem, a suitable technician is found, the price is agreed before any work starts, and the customer pays only after the service is finished.
 
-GharKaaj turns this into one clear digital workflow:
+## How it works
 
 ```mermaid
 flowchart TD
-    A[Customer creates a service request ticket] --> B[System matches eligible providers]
+    A[Customer creates a service request] --> B[System finds matching providers]
     B --> C[A provider accepts the request]
-    C --> D[Provider submits a quotation]
+    C --> D[Provider sends a quotation]
     D --> E{Customer decision}
     E -- Accepts --> F[Booking confirmed]
     E -- Rejects --> B
-    F --> G[Provider marks 'I have arrived']
+    F --> G[Provider reports arrival]
     G --> H[Customer confirms arrival]
     H --> I[Service in progress]
     I --> J[Provider completes the service]
-    J --> K[Customer pays online / QR]
+    J --> K[Customer pays]
     K --> L[Customer reviews the provider]
     L --> M[Saved in service history]
 ```
 
-**Payment happens only after the service is completed**, never when the provider arrives.
+Payment always comes after the service is completed, never when the technician arrives.
 
----
+## Users
 
-## User roles
+There are three roles in the system.
 
-| Role | What they can do |
-|---|---|
-| **Customer** | Register/login, browse services, create requests, view and accept/reject quotations, confirm provider arrival, pay after service, review the provider, view service history |
-| **Service Provider** | Register/login, manage profile, skills, service area and availability, receive matching requests, accept/decline, submit quotations, mark arrival, complete service, view job history and ratings |
-| **Administrator** | Manage users, verify/approve providers, manage categories and services, monitor requests, bookings and payments, manage reviews, view statistics, suspend users |
+A customer can register, create a service request, look at the quotation from a provider, accept or reject it, confirm that the technician arrived, pay after the work, leave a review and see past services.
 
----
+A service provider (electrician, plumber, appliance repair technician and so on) can set up a profile with skills, service areas and availability. Matching requests show up for them. They can accept or decline, send a quotation, report their arrival, complete the job and see their ratings.
 
-## MVP features
+An admin approves or rejects provider registrations, manages the service categories and services, keeps an eye on requests, bookings and payments, and can suspend users.
 
-- Registration, login and **role-based access** (Customer / Provider / Admin)
-- Service category and service management (admin)
-- Provider profiles, skills, service areas, availability and admin verification
-- **Manual service request (ticket) creation** and request management
-- Provider matching: service/skill + verified + available + service area (+ workload)
-- Provider accept/decline, **quotation**, customer quotation confirmation
-- Booking creation and booking status management
-- Provider arrival + customer arrival confirmation (stored with timestamps)
-- Service completion
-- **Post-service payment** (online/QR-style; eSewa/Khalti sandbox or a simulated flow)
-- Review and rating, customer service history, provider job history
-- Dashboards for each role, basic search and filtering, in-app notifications
+## What is built so far
 
-### Optional enhancements (only after the MVP is stable)
+- The database design (ERD and SQL schema with 18 tables)
+- The six main wireframes for the customer, provider and admin screens
+- Registration and login with role-based access
+- A home page and a separate dashboard for each of the three roles
 
-AI-assisted request creation · exact GPS distance · OTP arrival verification · advanced/real-time notifications · multiple-provider bidding · wallet/escrow · mobile app · multi-city expansion.
+The rest of the workflow (service requests, matching, quotation, booking, payment, reviews) is still to be built. I will update this file as each part is finished.
 
-AI, OTP and GPS are **not** required for the core system to work.
+## Main features planned
 
----
+- Service categories and services managed by the admin
+- Provider profiles with skills, service areas, availability and admin approval
+- Manual service request form
+- Matching of requests to providers by skill, area, availability and workload
+- Provider accepting a request (only the first provider can take it) and sending a quotation
+- Customer accepting or rejecting the quotation, which creates the booking
+- Arrival reported by the provider and confirmed by the customer
+- Service completion form
+- Payment after completion (a demo flow with QR, eSewa and Khalti style options, no real money)
+- Reviews and ratings, service history for customers and job history for providers
+- Dashboards, search and filters
 
-## Technology stack
+Things like AI-assisted requests, exact GPS distance and OTP verification are only ideas for later. The system does not depend on them.
 
-| Layer | Technology |
-|---|---|
-| Frontend | React (Vite), React Router, plain CSS |
-| Backend | Node.js, Express.js (REST API) |
-| Database | MySQL (`mysql2` driver) |
-| Authentication | JWT (`jsonwebtoken`) + password hashing (`bcryptjs`) |
-| Payment | eSewa / Khalti sandbox, or simulated payment flow |
-| Tools | Git, GitHub, VS Code, Terminal |
+## Technology
 
----
+- Frontend: React (Vite), React Router and plain CSS
+- Backend: Node.js and Express
+- Database: MySQL
+- Login: JWT tokens and bcrypt password hashing
+- Tools: Git, GitHub and VS Code
 
-## Booking and request status flow
+## Running it on your computer
 
-```
-Request:  OPEN → ACCEPTED → QUOTE_SUBMITTED → BOOKED            (or CANCELLED)
-Booking:  BOOKED → ARRIVED → IN_PROGRESS → SERVICE_COMPLETED
-                 → PAYMENT_PENDING → PAID → REVIEWED            (or CANCELLED)
-```
+You need Node.js 18 or newer and MySQL 8.
 
-Invalid status jumps are blocked by backend logic. Full details are in [`docs/database-design.md`](docs/database-design.md).
+1. Create the database. In MySQL Workbench, run `database/schema.sql` first and then `database/seed.sql`. Or from a terminal:
 
----
+   ```
+   mysql -u root -p < database/schema.sql
+   mysql -u root -p < database/seed.sql
+   ```
 
-## Database
+2. Set up the backend:
 
-- **ERD:** [`docs/erd/gharkaaj_erd.png`](docs/erd/gharkaaj_erd.png) (editable source: `gharkaaj_erd.dot`, vector: `gharkaaj_erd.svg`)
-- **Design explanation and business rules:** [`docs/database-design.md`](docs/database-design.md)
-- **SQL schema:** [`database/schema.sql`](database/schema.sql) · **Seed data:** [`database/seed.sql`](database/seed.sql)
+   ```
+   cd Backend
+   npm install
+   ```
 
-18 tables cover users and roles, profiles, service catalogue, provider skills/areas/availability, requests, quotations, bookings, payments, reviews, notifications and an audit trail (`service_events`).
+   Make a copy of `.env.example`, name it `.env`, and fill in your MySQL password and any long random text for `JWT_SECRET`. The `.env` file is ignored by Git, so it never goes to GitHub.
 
----
+3. Create the first admin account (admins cannot register on the website):
 
-## Run the project locally
+   ```
+   npm run create-admin
+   ```
 
-Requires Node.js 18+ and MySQL 8.0+.
+4. Start the backend. It runs on port 3000.
 
-**1. Create the database**
+   ```
+   npm start
+   ```
 
-```bash
-mysql -u root -p < database/schema.sql
-mysql -u root -p < database/seed.sql
-```
+5. Open a second terminal and start the frontend:
 
-**2. Set up the backend**
+   ```
+   cd Frontend
+   npm install
+   npm run dev
+   ```
 
-```bash
-cd Backend
-npm install
-```
+Then open http://localhost:5173 in the browser. Keep both terminals running. On Windows, use Command Prompt if PowerShell blocks npm.
 
-Copy `.env.example` to `.env` and fill in your MySQL password and a long random `JWT_SECRET`. The `.env` file is ignored by Git and must never be committed.
-
-**3. Create the first admin account** (admins cannot register from the website)
-
-```bash
-npm run create-admin
-```
-
-**4. Start the backend** (runs on port 3000)
-
-```bash
-npm start
-```
-
-**5. Start the frontend** (open a second terminal)
-
-```bash
-cd Frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`. The frontend sends all `/api` requests to the backend automatically (see `Frontend/vite.config.js`), so both terminals must stay running.
-
----
-
-## Repository structure
+## Folder structure
 
 ```
 GharKaaj/
-├── Backend/
-│   ├── config/db.js                  # MySQL connection pool
-│   ├── controllers/authController.js # register, login, my profile
-│   ├── middleware/authMiddleware.js  # verifyToken, allowRoles
-│   ├── routes/authRoutes.js
-│   ├── scripts/createAdmin.js        # creates the first admin
-│   ├── server.js
-│   ├── package.json
-│   └── .env.example
-├── Frontend/                         # React app (Vite)
-│   ├── index.html
-│   ├── vite.config.js
-│   ├── package.json
-│   └── src/
-│       ├── Assets/ (images, videos)
-│       ├── CSS/    (style, index, authForm, dashboard)
-│       ├── Pages/  (Index, Login, Register, Customer/Provider/AdminDashboard)
-│       ├── Components/ (Navbar, Footer, ProtectedRoute, DashboardBase)
-│       ├── JS/     (auth.js helper functions)
-│       ├── App.jsx (routes)
-│       └── main.jsx
-├── database/
-│   ├── schema.sql
-│   └── seed.sql
-├── docs/
-│   ├── database-design.md
-│   └── erd/
-└── README.md
+  Backend/
+    config/         database connection
+    controllers/    register, login, profile
+    middleware/     token check and role check
+    routes/
+    scripts/        creates the first admin
+    server.js
+  Frontend/
+    src/
+      Assets/
+      CSS/
+      Components/
+      JS/           login helper functions
+      Pages/
+      App.jsx
+      main.jsx
+  database/         schema.sql and seed.sql
+  docs/             ERD and database notes
 ```
 
-## API (authentication)
+## Request and booking status
 
-| Method | Route | Access | Purpose |
-|---|---|---|---|
-| POST | `/api/auth/register` | Public | Register as CUSTOMER or PROVIDER |
-| POST | `/api/auth/login` | Public | Login, returns a JWT |
-| GET | `/api/auth/me` | Logged-in users | Profile of the current user |
+A service request moves through OPEN, ACCEPTED, QUOTE_SUBMITTED and BOOKED, and it can also be CANCELLED.
 
----
+After the booking is created it moves through BOOKED, ARRIVED, IN_PROGRESS, SERVICE_COMPLETED, PAYMENT_PENDING, PAID and REVIEWED.
 
-## Development plan
+The backend will block any invalid jump between these statuses. More detail is in `docs/database-design.md`.
 
-- [x] **Phase 0 – Planning:** proposal, database design
-- [ ] **Phase 1 – Core application:** ~~authentication, roles~~ (done), services, provider profiles, manual ticket creation
-- [ ] **Phase 2 – Matching:** skill/service matching, provider verification, availability, service-area matching
-- [ ] **Phase 3 – Quotation and booking:** provider acceptance, quotation, customer confirmation, booking lifecycle
-- [ ] **Phase 4 – Service and payment:** arrival confirmation, service completion, payment flow and records
-- [ ] **Phase 5 – Review and history:** ratings, reviews, service history
-- [ ] **Phase 6 – Optional enhancements:** AI-assisted requests, GPS distance, OTP, advanced notifications
+## Database
 
-The system must be fully usable before Phase 6.
+The ERD is in `docs/erd/gharkaaj_erd.png`. The reasons behind the design are written in `docs/database-design.md`. The SQL files are in the `database` folder.
 
----
+## Login API
+
+- `POST /api/auth/register` registers a customer or a provider
+- `POST /api/auth/login` logs in and returns a token
+- `GET /api/auth/me` returns the details of the logged-in user
 
 ## Security
 
-**Implemented and tested**
-- Passwords stored only as bcrypt hashes
-- JWT login; every protected request also re-checks that the user is still ACTIVE (suspended users lose access immediately)
-- Role-based access middleware (`allowRoles`); admin accounts cannot be created through registration
-- Backend validation of all registration and login input (the frontend validation is only for convenience)
-- Same error message for wrong email and wrong password
-- Secrets kept in `.env`, which is not committed
+Passwords are stored as bcrypt hashes. Every protected request checks the token and also checks that the user is still active, so a suspended user loses access straight away. Role checks are done in the backend, and all input is validated there as well, not only in the browser. Secrets are kept in `.env`.
 
-**Known limitations / not yet done**
-- The JWT is kept in the browser's `localStorage`, which is simple but can be read by injected scripts if the site ever has an XSS bug
-- No login rate limiting and no HTTPS in the local setup
+Some things are not done yet. The token is stored in the browser's local storage, which can be read if the site ever has a script injection bug. There is also no rate limit on login attempts, and the local setup does not use HTTPS.
 
-The project does not claim any security certification or compliance.
-
----
-
-## Notes
-
-- This is an academic prototype. Payments use a sandbox or simulated flow, and no real money is handled.
-- Local service booking platforms already exist in Nepal (for example Sajilo Sewa). GharKaaj focuses on a more complete workflow: structured request tickets, quotation confirmation, arrival confirmation, post-service payment, reviews and service history.
+This is a college project. Payments are simulated and no real money is handled.
 
 ## Author
 
-**Krish Shah** – BSc (Hons) Computing, Itahari International College
-Supervisor: **Binu Rai**
+Krish Shah, BSc (Hons) Computing, Itahari International College

@@ -183,3 +183,14 @@ footer{
         padding: 0 12px;
     }
 }
+.profile-menu .menu a{
+    display: block;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1B2B2E;
+    text-decoration: none;
+}
+.profile-menu .menu a:hover{
+    background-color: #F5F7F5;
+}

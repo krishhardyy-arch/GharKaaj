@@ -5,6 +5,13 @@ import Register from "./Pages/Register.jsx";
 import CustomerDashboard from "./Pages/CustomerDashboard.jsx";
 import ProviderDashboard from "./Pages/ProviderDashboard.jsx";
 import AdminDashboard from "./Pages/AdminDashboard.jsx";
+import AdminCategories from "./Pages/AdminCategories.jsx";
+import AdminServices from "./Pages/AdminServices.jsx";
+import AdminProviders from "./Pages/AdminProviders.jsx";
+import ProviderProfile from "./Pages/ProviderProfile.jsx";
+import ProviderRequests from "./Pages/ProviderRequests.jsx";
+import CustomerRequests from "./Pages/CustomerRequests.jsx";
+import CustomerNewRequest from "./Pages/CustomerNewRequest.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute.jsx";
 
 const App = () => {
@@ -23,6 +30,30 @@ const App = () => {
             } />
             <Route path="/admin-dashboard" element={
                 <ProtectedRoute role="ADMIN"><AdminDashboard /></ProtectedRoute>
+            } />
+
+            <Route path="/admin-categories" element={
+                <ProtectedRoute role="ADMIN"><AdminCategories /></ProtectedRoute>
+            } />
+            <Route path="/admin-services" element={
+                <ProtectedRoute role="ADMIN"><AdminServices /></ProtectedRoute>
+            } />
+
+            <Route path="/admin-providers" element={
+                <ProtectedRoute role="ADMIN"><AdminProviders /></ProtectedRoute>
+            } />
+            <Route path="/provider-profile" element={
+                <ProtectedRoute role="PROVIDER"><ProviderProfile /></ProtectedRoute>
+            } />
+
+            <Route path="/provider-requests" element={
+                <ProtectedRoute role="PROVIDER"><ProviderRequests /></ProtectedRoute>
+            } />
+            <Route path="/customer-requests" element={
+                <ProtectedRoute role="CUSTOMER"><CustomerRequests /></ProtectedRoute>
+            } />
+            <Route path="/customer-new-request" element={
+                <ProtectedRoute role="CUSTOMER"><CustomerNewRequest /></ProtectedRoute>
             } />
 
             <Route path="*" element={<Navigate to="/" />} />

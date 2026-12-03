@@ -1,6 +1,6 @@
 # GharKaaj – Database Design
 
-This document explains the database behind the GharKaaj MVP. The full SQL is in [`database/schema.sql`](../database/schema.sql) and the detailed diagram is [`docs/erd/gharkaaj_erd.png`](erd/gharkaaj_erd.png).
+This document explains the database behind the GharKaaj MVP. The full SQL is in [`database/schema.sql`](../database/schema.sql) and the detailed diagram is [`docs/erd/GharKaaj_ERD.png`](erd/GharKaaj_ERD.png) (editable in draw.io: `erd/GharKaaj_ERD.drawio`).
 
 ## 1. Why MySQL?
 
@@ -15,7 +15,7 @@ A relational database can enforce these with keys, `UNIQUE` constraints and fore
 
 ## 2. Overview diagram
 
-The full ERD (all columns) is in `docs/erd/gharkaaj_erd.png`. This simplified version shows only the relationships and renders directly on GitHub.
+The full ERD (all columns) is in `docs/erd/GharKaaj_ERD.pdf` (editable source: `docs/erd/GharKaaj_ERD.drawio`). This simplified version shows only the relationships and renders directly on GitHub.
 
 ```mermaid
 erDiagram
@@ -156,7 +156,8 @@ WHERE r.status = 'OPEN'
   AND NOT EXISTS (SELECT 1 FROM request_exclusions x
                   WHERE x.request_id = r.request_id AND x.provider_id = p.provider_id)
   AND (SELECT COUNT(*) FROM bookings b
-       WHERE b.provider_id = p.provider_id
+       JOIN quotations q ON q.quotation_id = b.quotation_id   -- provider of a booking = provider of its quotation
+       WHERE q.provider_id = p.provider_id
          AND b.status IN ('BOOKED','ARRIVED','IN_PROGRESS')) < p.max_active_jobs
 ORDER BY r.priority DESC, r.created_at ASC;     -- URGENT first, then oldest
 ```
@@ -199,3 +200,17 @@ ALTER TABLE service_requests ADD latitude DECIMAL(9,6) NULL, ADD longitude DECIM
 1. **Customer rejects a quotation:** current design = quotation `REJECTED`, provider added to `request_exclusions`, request returns to `OPEN`.
 2. **Customer never confirms arrival:** the booking would be stuck in `ARRIVED`. Options: allow an admin to override, or auto-confirm after a set time. Not decided.
 3. **Payment retry:** the design keeps one payment row per booking, so a failed payment is updated and retried (attempts are logged in `service_events`).
+
+
+## 7. Change on 4 Dec 2026: removed duplicated columns (3NF)
+
+`bookings.customer_id`, `bookings.provider_id`, `reviews.customer_id` and `reviews.provider_id` were removed.
+They could already be found through other keys (booking → request → customer, booking → quotation → provider),
+so storing them again was a transitive dependency and broke Third Normal Form. If your database was created
+with the old file, run `database/migrations/2026-12-04_remove_redundant_columns.sql` once.
+
+## 8. Change on 4 Dec 2026: request address fields
+
+`service_requests.address_detail` was replaced by `contact_phone`, `house_number`, `street` and `landmark`, because wireframe 1
+asks for them separately and one value per column keeps the table in 1NF. Migration: `database/migrations/2026-12-04b_request_address_fields.sql`.
+The provider sees only street, landmark and area before accepting; house number and phone are shown after accepting.

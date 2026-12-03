@@ -1,6 +1,11 @@
 require("dotenv").config();
 const express = require("express");
 const authRoutes = require("./routes/authRoutes");
+const catalogueRoutes = require("./routes/catalogueRoutes");
+const publicCatalogueRoutes = require("./routes/publicCatalogueRoutes");
+const providerRoutes = require("./routes/providerRoutes");
+const adminProviderRoutes = require("./routes/adminProviderRoutes");
+const customerRoutes = require("./routes/customerRoutes");
 
 // server should not start without secret key
 if (!process.env.JWT_SECRET) {
@@ -18,6 +23,12 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/catalogue", publicCatalogueRoutes);
+app.use("/api/provider", providerRoutes);
+app.use("/api/customer", customerRoutes);
+// providers route is written before /api/admin, so it is matched first
+app.use("/api/admin/providers", adminProviderRoutes);
+app.use("/api/admin", catalogueRoutes);
 
 app.use("/api", (req, res) => {
     res.status(404).json({ message: "API route not found" });
@@ -32,6 +43,12 @@ app.use((err, req, res, next) => {
     res.status(500).json({ message: "Something went wrong on the server" });
 });
 
-app.listen(PORT, () => {
-    console.log(`GharKaaj server is running on http://localhost:${PORT}`);
-});
+// the test script loads this file without starting the server
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`GharKaaj server is running on http://localhost:${PORT}`);
+        require("./config/checkDatabase")();
+    });
+}
+
+module.exports = app;

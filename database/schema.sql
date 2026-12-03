@@ -138,7 +138,10 @@ CREATE TABLE service_requests (
   customer_id          INT UNSIGNED NOT NULL,
   service_id           INT UNSIGNED NOT NULL,
   area_id              INT UNSIGNED NOT NULL,
-  address_detail       VARCHAR(255) NOT NULL,
+  contact_phone        VARCHAR(20)  NOT NULL,                -- filled from the profile, customer can change it
+  house_number         VARCHAR(30)  NOT NULL,
+  street               VARCHAR(100) NOT NULL,
+  landmark             VARCHAR(150) NULL,                    -- optional, e.g. "opposite the red water tank"
   problem_description  TEXT NOT NULL,
   image_path           VARCHAR(255) NULL,                   -- optional photo
   preferred_date       DATE NOT NULL,
@@ -198,8 +201,8 @@ CREATE TABLE bookings (
   booking_no            VARCHAR(20) NOT NULL UNIQUE,        -- e.g. BK-20261108-0001
   request_id            INT UNSIGNED NOT NULL UNIQUE,       -- one booking per request
   quotation_id          INT UNSIGNED NOT NULL UNIQUE,       -- one booking per accepted quote
-  customer_id           INT UNSIGNED NOT NULL,
-  provider_id           INT UNSIGNED NOT NULL,
+  -- customer and provider are NOT stored here: customer comes from request_id,
+  -- provider comes from quotation_id (3NF, no duplicated data)
   scheduled_date        DATE NOT NULL,
   scheduled_start_time  TIME NOT NULL,
   scheduled_end_time    TIME NOT NULL,
@@ -219,9 +222,7 @@ CREATE TABLE bookings (
   updated_at            TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_book_request   FOREIGN KEY (request_id)   REFERENCES service_requests(request_id),
   CONSTRAINT fk_book_quotation FOREIGN KEY (quotation_id) REFERENCES quotations(quotation_id),
-  CONSTRAINT fk_book_customer  FOREIGN KEY (customer_id)  REFERENCES customer_profiles(customer_id),
-  CONSTRAINT fk_book_provider  FOREIGN KEY (provider_id)  REFERENCES provider_profiles(provider_id),
-  INDEX idx_book_provider_status (provider_id, status)
+  INDEX idx_book_status (status)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -247,18 +248,13 @@ CREATE TABLE payments (
 -- ---------------------------------------------------------------------
 CREATE TABLE reviews (
   review_id    INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
-  booking_id   INT UNSIGNED NOT NULL UNIQUE,
-  customer_id  INT UNSIGNED NOT NULL,
-  provider_id  INT UNSIGNED NOT NULL,
+  booking_id   INT UNSIGNED NOT NULL UNIQUE,                -- customer and provider come through the booking
   rating       TINYINT UNSIGNED NOT NULL,
   comment      VARCHAR(1000) NULL,
   is_hidden    BOOLEAN NOT NULL DEFAULT FALSE,              -- admin moderation
   created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT chk_rating CHECK (rating BETWEEN 1 AND 5),
-  CONSTRAINT fk_rev_booking  FOREIGN KEY (booking_id)  REFERENCES bookings(booking_id),
-  CONSTRAINT fk_rev_customer FOREIGN KEY (customer_id) REFERENCES customer_profiles(customer_id),
-  CONSTRAINT fk_rev_provider FOREIGN KEY (provider_id) REFERENCES provider_profiles(provider_id),
-  INDEX idx_rev_provider (provider_id)
+  CONSTRAINT fk_rev_booking  FOREIGN KEY (booking_id)  REFERENCES bookings(booking_id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

@@ -1,0 +1,46 @@
+Group,Task Name,Start Date,End Date,Type,Predecessors (add in TeamGantt),Status
+1 Planning & Proposal,1.1 Idea presented & approved (Meeting 1),10/02/2026,10/02/2026,Milestone,,Complete
+1 Planning & Proposal,1.2 Problem & market research,10/02/2026,10/03/2026,Task,1.1,Complete
+1 Planning & Proposal,1.3 Proposal writing (payment workflow added),10/02/2026,10/03/2026,Task,1.1,Complete
+1 Planning & Proposal,1.4 Proposal submitted,10/03/2026,10/03/2026,Milestone,1.3,Complete
+2 Analysis & Design,2.1 Requirement analysis,10/05/2026,10/16/2026,Task,1.4,Complete
+2 Analysis & Design,2.2 ERD & database schema,10/12/2026,11/06/2026,Task,2.1,Complete
+2 Analysis & Design,2.3 Wireframes (6 screens),10/19/2026,11/13/2026,Task,2.1,Complete
+2 Analysis & Design,2.4 GitHub repository & README,11/16/2026,11/19/2026,Task,2.2,Complete
+2 Analysis & Design,2.5 Meeting 2: ERD & wireframes presented,11/20/2026,11/20/2026,Milestone,2.3,Complete
+2 Analysis & Design,2.6 WBS & Gantt chart,11/21/2026,11/26/2026,Task,2.5,Complete
+3 Authentication & Access,"3.1 Registration, login (JWT, bcrypt), roles",11/16/2026,11/26/2026,Task,2.2,Complete
+3 Authentication & Access,"3.2 Meeting 3: WBS, Gantt & auth presented",11/27/2026,11/27/2026,Milestone,3.1,Complete
+4 Catalogue & Provider Management,4.1 Service categories & services CRUD,11/28/2026,12/01/2026,Task,3.2,Complete
+4 Catalogue & Provider Management,"4.2 Provider profile: skills, areas, availability",11/30/2026,12/03/2026,Task,4.1,Complete
+4 Catalogue & Provider Management,4.3 Admin provider verification,12/01/2026,12/03/2026,Task,4.2,Complete
+4 Catalogue & Provider Management,4.4 Meeting 4: catalogue & provider module,12/04/2026,12/04/2026,Milestone,4.3,Not started
+"5 Requests, Matching & Quotation","5.1 Customer service request + My Requests (view, cancel)",12/05/2026,12/10/2026,Task,4.4,Not started
+"5 Requests, Matching & Quotation","5.2 Provider New Requests: basic matching (skill, area, time)",12/07/2026,12/10/2026,Task,5.1,Not started
+"5 Requests, Matching & Quotation",5.3 Meeting 5: requests & matching,12/11/2026,12/11/2026,Milestone,5.2,Not started
+"5 Requests, Matching & Quotation",5.4 Accept / decline (first valid claim),12/12/2026,12/17/2026,Task,5.3,Not started
+"5 Requests, Matching & Quotation",5.5 Quotation submission,12/18/2026,12/23/2026,Task,5.4,Not started
+"5 Requests, Matching & Quotation",5.6 Customer accepts / rejects quotation,12/21/2026,12/29/2026,Task,5.5,Not started
+6 Booking & Service Execution,6.1 Booking creation & status lifecycle,12/28/2026,01/05/2027,Task,5.6,Not started
+6 Booking & Service Execution,6.2 Arrival report & customer confirmation,01/04/2027,01/08/2027,Task,6.1,Not started
+6 Booking & Service Execution,6.3 Start & complete service,01/06/2027,01/12/2027,Task,6.2,Not started
+"7 Payment, Reviews & History",7.1 Post-service payment (sandbox / simulated),01/11/2027,01/22/2027,Task,6.3,Not started
+"7 Payment, Reviews & History",7.2 Payment records & receipt,01/18/2027,01/22/2027,Task,7.1,Not started
+"7 Payment, Reviews & History",7.3 Reviews & ratings,01/25/2027,01/29/2027,Task,7.1,Not started
+"7 Payment, Reviews & History",7.4 Service history & provider job history,01/27/2027,02/03/2027,Task,7.3,Not started
+"7 Payment, Reviews & History",7.5 In-app notifications,02/01/2027,02/05/2027,Task,6.1,Not started
+8 Admin Monitoring & Search,"8.1 Admin monitoring, search, filters & statistics",02/01/2027,02/12/2027,Task,7.1,Not started
+9 Testing,9.1 API & module testing (each increment),11/16/2026,02/12/2027,Task,,Not started
+9 Testing,9.2 Integration & end-to-end testing,02/15/2027,02/19/2027,Task,7.4,Not started
+9 Testing,"9.3 Usability, security checks & bug fixing",02/22/2027,02/26/2027,Task,9.2,Not started
+10 Documentation & Defense,10.1 Weekly logs & weekly GitHub commits,10/02/2026,03/05/2027,Task,,Not started
+10 Documentation & Defense,10.2 Final report,02/15/2027,03/04/2027,Task,9.2,Not started
+10 Documentation & Defense,10.3 User guide / README update,03/01/2027,03/04/2027,Task,9.3,Not started
+10 Documentation & Defense,10.4 Final submission (Week 19),03/05/2027,03/05/2027,Milestone,10.2,Not started
+10 Documentation & Defense,10.5 Demo preparation,03/06/2027,03/09/2027,Task,10.4,Not started
+10 Documentation & Defense,10.6 Project defense & viva (Week 20),03/10/2027,03/10/2027,Milestone,10.5,Not started
+Official SYP timeline (reference),O.1 Week 16: Development phase 1,02/08/2027,02/12/2027,Task,,Reference
+Official SYP timeline (reference),O.2 Week 17: Development phase 2,02/15/2027,02/19/2027,Task,,Reference
+Official SYP timeline (reference),O.3 Week 18: Development phase 3,02/22/2027,02/26/2027,Task,,Reference
+Official SYP timeline (reference),O.4 Week 19: Documentation & submission,03/01/2027,03/05/2027,Task,,Reference
+Official SYP timeline (reference),O.5 Week 20: Defense & viva,03/08/2027,03/12/2027,Task,,Reference

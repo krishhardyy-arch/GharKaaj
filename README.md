@@ -51,8 +51,14 @@ An admin approves or rejects provider registrations, manages the service categor
 - The six main wireframes for the customer, provider and admin screens
 - Registration and login with role-based access
 - A home page and a separate dashboard for each of the three roles
+- Admin: add, edit, deactivate and delete service categories and services
+- Provider profile: experience, ID number, skills, service areas, weekly availability and an "available for new requests" switch
+- Admin provider verification: approve, or reject with a reason; a rejected provider can fix the profile and send it again
+- Customer service request form (wireframe 1) that creates a ticket number such as GK-20261204-0001
+- Customer "My Requests" page to view and cancel requests (only before a booking exists)
+- Provider "New Requests" page with basic matching: approved and available provider, skill, service area, working time and workload
 
-The rest of the workflow (service requests, matching, quotation, booking, payment, reviews) is still to be built. I will update this file as each part is finished.
+The rest of the workflow (accept/decline, quotation, booking, payment, reviews) is still to be built. I will update this file as each part is finished.
 
 ## Main features planned
 
@@ -82,7 +88,7 @@ Things like AI-assisted requests, exact GPS distance and OTP verification are on
 
 You need Node.js 18 or newer and MySQL 8.
 
-1. Create the database. In MySQL Workbench, run `database/schema.sql` first and then `database/seed.sql`. Or from a terminal:
+1. Create the database. In MySQL Workbench, run `database/schema.sql` first and then `database/seed.sql`. (If you created the database with an older version, run the files in `database/migrations` once, in date order, instead of recreating it.) Or from a terminal:
 
    ```
    mysql -u root -p < database/schema.sql
@@ -154,13 +160,43 @@ The backend will block any invalid jump between these statuses. More detail is i
 
 ## Database
 
-The ERD is in `docs/erd/gharkaaj_erd.png`. The reasons behind the design are written in `docs/database-design.md`. The SQL files are in the `database` folder.
+The ERD is in `docs/erd/GharKaaj_ERD.pdf`. The reasons behind the design are written in `docs/database-design.md`. The SQL files are in the `database` folder.
 
-## Login API
+## API
 
+Login
 - `POST /api/auth/register` registers a customer or a provider
 - `POST /api/auth/login` logs in and returns a token
 - `GET /api/auth/me` returns the details of the logged-in user
+
+Catalogue (admin only)
+- `GET/POST /api/admin/categories`, `PUT/DELETE /api/admin/categories/:id`
+- `GET/POST /api/admin/services`, `PUT/DELETE /api/admin/services/:id`
+
+Catalogue (any logged-in user, only active items)
+- `GET /api/catalogue/services`
+- `GET /api/catalogue/areas`
+
+Provider profile (provider only)
+- `GET /api/provider/profile`
+- `PUT /api/provider/profile` (about me, experience, ID number, available switch)
+- `PUT /api/provider/skills` with `{ "serviceIds": [6, 8] }`
+- `PUT /api/provider/areas` with `{ "areaIds": [2, 3] }`
+- `PUT /api/provider/availability` with `{ "slots": [{ "dayOfWeek": 1, "startTime": "09:00", "endTime": "17:00" }] }`
+- `POST /api/provider/resubmit` (rejected provider sends the profile again)
+
+Service requests (customer only)
+- `POST /api/customer/requests` creates a request and returns the ticket number
+- `GET /api/customer/requests`, `GET /api/customer/requests/:id`
+- `PATCH /api/customer/requests/:id/cancel` with `{ "reason": "..." }`
+
+Matching (provider only)
+- `GET /api/provider/requests` returns the OPEN requests that match the logged-in provider
+
+Provider verification (admin only)
+- `GET /api/admin/providers`
+- `GET /api/admin/providers/:id`
+- `PATCH /api/admin/providers/:id/verification` with `{ "decision": "APPROVED" }` or `{ "decision": "REJECTED", "reason": "..." }`
 
 ## Security
 

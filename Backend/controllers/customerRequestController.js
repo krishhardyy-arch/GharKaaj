@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { notify } = require("../helpers/activity");
 
 // ------------------------------------------------------------------
 // Customer service requests (the "ticket"), wireframe 1.
@@ -251,6 +252,16 @@ const cancelMyRequest = async (req, res) => {
             "INSERT INTO service_events (request_id, actor_user_id, event_type, old_status, new_status, note) VALUES (?, ?, 'REQUEST_CANCELLED', ?, 'CANCELLED', ?)",
             [id, req.user.userId, oldStatus, reason]
         );
+        // if a provider had accepted it, tell the provider
+        let [providerRows] = await db.query(
+            `SELECT p.user_id, r.ticket_no FROM service_requests r
+             JOIN provider_profiles p ON p.provider_id = r.assigned_provider_id
+             WHERE r.request_id = ?`,
+            [id]
+        );
+        if (providerRows.length > 0) {
+            await notify(db, providerRows[0].user_id, "Request cancelled", "The customer cancelled " + providerRows[0].ticket_no + ".", id);
+        }
         res.json({ message: "Request cancelled" });
     } catch (error) {
         serverError(res, error);

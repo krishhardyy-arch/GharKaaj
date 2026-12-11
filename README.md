@@ -47,9 +47,9 @@ An admin approves or rejects provider registrations, manages the service categor
 
 ## What is built so far
 
-- The database design (ERD and SQL schema with 18 tables)
+- The database design (ERD and SQL schema with 18 tables), WBS and Gantt chart
 - The six main wireframes for the customer, provider and admin screens
-- Registration and login with role-based access
+- Registration and login with role-based access (JWT + bcrypt)
 - A home page and a separate dashboard for each of the three roles
 - Admin: add, edit, deactivate and delete service categories and services
 - Provider profile: experience, ID number, skills, service areas, weekly availability and an "available for new requests" switch
@@ -57,8 +57,21 @@ An admin approves or rejects provider registrations, manages the service categor
 - Customer service request form (wireframe 1) that creates a ticket number such as GK-20261204-0001
 - Customer "My Requests" page to view and cancel requests (only before a booking exists)
 - Provider "New Requests" page with basic matching: approved and available provider, skill, service area, working time and workload
+- Provider accepts a matching request; only the first provider can take it (atomic claim in one SQL UPDATE)
+- Provider declines a request (it is hidden for that provider) or withdraws before sending a quotation
+- Provider "My Jobs" page; the customer's phone and house number are shown only after accepting
 
-The rest of the workflow (accept/decline, quotation, booking, payment, reviews) is still to be built. I will update this file as each part is finished.
+The rest of the workflow (quotation, booking, arrival, completion, payment, reviews) is still to be built. I will update this file as each part is finished.
+
+## Progress by supervisor meeting
+
+| Meeting | Date | Shown to supervisor |
+|---|---|---|
+| 1 | 2026-10-02 | Idea approved; payment workflow to be added to the proposal |
+| 2 | 2026-11-20 | ERD, wireframes and GitHub repository presented |
+| 3 | 2026-11-27 | WBS, Gantt chart and authentication presented |
+| 4 | 2026-12-04 | Service catalogue, provider profile and provider verification presented |
+| 5 | 2026-12-11 | Service requests, My Requests and provider matching |
 
 ## Main features planned
 
@@ -132,7 +145,7 @@ Then open http://localhost:5173 in the browser. Keep both terminals running. On 
 GharKaaj/
   Backend/
     config/         database connection
-    controllers/    register, login, profile
+    controllers/    one file per feature (auth, catalogue, provider, requests ...)
     middleware/     token check and role check
     routes/
     scripts/        creates the first admin
@@ -147,7 +160,7 @@ GharKaaj/
       App.jsx
       main.jsx
   database/         schema.sql and seed.sql
-  docs/             ERD and database notes
+  docs/             ERD, WBS, Gantt chart and database notes
 ```
 
 ## Request and booking status
@@ -185,6 +198,11 @@ Provider profile (provider only)
 - `PUT /api/provider/availability` with `{ "slots": [{ "dayOfWeek": 1, "startTime": "09:00", "endTime": "17:00" }] }`
 - `POST /api/provider/resubmit` (rejected provider sends the profile again)
 
+Provider verification (admin only)
+- `GET /api/admin/providers`
+- `GET /api/admin/providers/:id`
+- `PATCH /api/admin/providers/:id/verification` with `{ "decision": "APPROVED" }` or `{ "decision": "REJECTED", "reason": "..." }`
+
 Service requests (customer only)
 - `POST /api/customer/requests` creates a request and returns the ticket number
 - `GET /api/customer/requests`, `GET /api/customer/requests/:id`
@@ -193,19 +211,8 @@ Service requests (customer only)
 Matching (provider only)
 - `GET /api/provider/requests` returns the OPEN requests that match the logged-in provider
 
-Provider verification (admin only)
-- `GET /api/admin/providers`
-- `GET /api/admin/providers/:id`
-- `PATCH /api/admin/providers/:id/verification` with `{ "decision": "APPROVED" }` or `{ "decision": "REJECTED", "reason": "..." }`
-
-## Security
-
-Passwords are stored as bcrypt hashes. Every protected request checks the token and also checks that the user is still active, so a suspended user loses access straight away. Role checks are done in the backend, and all input is validated there as well, not only in the browser. Secrets are kept in `.env`.
-
-Some things are not done yet. The token is stored in the browser's local storage, which can be read if the site ever has a script injection bug. There is also no rate limit on login attempts, and the local setup does not use HTTPS.
-
-This is a college project. Payments are simulated and no real money is handled.
-
-## Author
-
-Krish Shah, BSc (Hons) Computing, Itahari International College
+Accepting jobs (provider only)
+- `POST /api/provider/requests/:id/accept` (first valid provider wins, others get 409)
+- `POST /api/provider/requests/:id/decline` with `{ "reason": "..." }`
+- `GET /api/provider/jobs` accepted requests and bookings of the provider
+- `POST /api/provider/jobs/:id/withdraw` gives an accepted request back before quoting

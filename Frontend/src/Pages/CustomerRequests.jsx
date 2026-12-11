@@ -11,7 +11,7 @@ import "../CSS/requestPages.css";
 // words shown to the customer for each status
 const statusText = {
     OPEN: "Waiting for provider",
-    ACCEPTED: "Provider accepted",
+    ACCEPTED: "Provider accepted - waiting for quotation",
     QUOTE_SUBMITTED: "Quotation received",
     BOOKED: "Booked",
     CANCELLED: "Cancelled"
@@ -121,6 +121,9 @@ const CustomerRequests = () => {
                             {selected.providerName && (<><dt>Provider</dt><dd>{selected.providerName}</dd></>)}
                             {selected.cancelReason && (<><dt>Cancel reason</dt><dd>{selected.cancelReason}</dd></>)}
                         </dl>
+                        {selected.status === "ACCEPTED" && (
+                            <p className="small-text">{selected.providerName} accepted your request and will send you a quotation (price) soon.</p>
+                        )}
                         {selected.status === "OPEN" && (
                             <p className="small-text">Your request is visible to verified providers who match the service, area and time. You will get a quotation after a provider accepts it.</p>
                         )}

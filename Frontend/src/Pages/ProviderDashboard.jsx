@@ -23,7 +23,7 @@ const ProviderDashboard = () => {
             role="PROVIDER"
             heading="This is your service provider dashboard."
             comingNext={[
-                "Accept requests and send quotations",
+                "Send quotations",
                 "Job history and ratings"
             ]}
         >
@@ -41,6 +41,7 @@ const ProviderDashboard = () => {
                     )}
                     <div className="manage-buttons">
                         <Link to="/provider-requests" className="primary-button">See new requests</Link>
+                        <Link to="/provider-jobs" className="outline-button">My jobs</Link>
                         <Link to="/provider-profile" className="outline-button">Edit my profile</Link>
                     </div>
                 </section>

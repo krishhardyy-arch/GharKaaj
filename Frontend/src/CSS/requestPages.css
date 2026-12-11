@@ -52,3 +52,25 @@
         grid-template-columns: 1fr;
     }
 }
+/* green button for positive actions in tables (accept, confirm) */
+.small-button.accept{
+    color: #17613B;
+    border-color: #1F7A4D;
+}
+.small-button.accept:hover{
+    background-color: #E3F3EA;
+}
+.job-card{
+    margin-bottom: 14px;
+}
+.job-card .detail-list{
+    margin-bottom: 10px;
+}
+.job-head{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}

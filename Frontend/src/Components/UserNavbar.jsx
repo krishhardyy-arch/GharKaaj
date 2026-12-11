@@ -13,7 +13,7 @@ const navLinks = {
     PROVIDER: [
         { name: "Dashboard", path: "/provider-dashboard" },
         { name: "New Requests", path: "/provider-requests" },
-        { name: "My Jobs", path: null },
+        { name: "My Jobs", path: "/provider-jobs" },
         { name: "My Profile", path: "/provider-profile" }
     ]
 };

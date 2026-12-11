@@ -10,6 +10,7 @@ import AdminServices from "./Pages/AdminServices.jsx";
 import AdminProviders from "./Pages/AdminProviders.jsx";
 import ProviderProfile from "./Pages/ProviderProfile.jsx";
 import ProviderRequests from "./Pages/ProviderRequests.jsx";
+import ProviderJobs from "./Pages/ProviderJobs.jsx";
 import CustomerRequests from "./Pages/CustomerRequests.jsx";
 import CustomerNewRequest from "./Pages/CustomerNewRequest.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute.jsx";
@@ -48,6 +49,9 @@ const App = () => {
 
             <Route path="/provider-requests" element={
                 <ProtectedRoute role="PROVIDER"><ProviderRequests /></ProtectedRoute>
+            } />
+            <Route path="/provider-jobs" element={
+                <ProtectedRoute role="PROVIDER"><ProviderJobs /></ProtectedRoute>
             } />
             <Route path="/customer-requests" element={
                 <ProtectedRoute role="CUSTOMER"><CustomerRequests /></ProtectedRoute>

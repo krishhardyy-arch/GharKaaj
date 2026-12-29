@@ -1,5 +1,5 @@
 const db = require("../config/db");
-const { notify } = require("../helpers/activity");
+const { notify, logEvent } = require("../helpers/activity");
 
 // ------------------------------------------------------------------
 // Customer service requests (the "ticket"), wireframe 1.
@@ -60,20 +60,27 @@ const REQUEST_SELECT = `
            r.contact_phone AS contactPhone, r.house_number AS houseNumber, r.street, r.landmark,
            r.cancel_reason AS cancelReason, r.created_at AS createdAt,
            s.name AS serviceName, c.name AS categoryName, a.area_name AS areaName, a.city,
-           pu.full_name AS providerName
+           pu.full_name AS providerName, pu.phone AS providerPhone,
+           q.quotation_id AS quotationId, q.amount AS quoteAmount, q.note AS quoteNote, q.submitted_at AS quoteSubmittedAt,
+           b.booking_id AS bookingId, b.booking_no AS bookingNo, b.status AS bookingStatus
     FROM service_requests r
     JOIN customer_profiles cp ON cp.customer_id = r.customer_id
     JOIN services s ON s.service_id = r.service_id
     JOIN service_categories c ON c.category_id = s.category_id
     JOIN service_areas a ON a.area_id = r.area_id
     LEFT JOIN provider_profiles p ON p.provider_id = r.assigned_provider_id
-    LEFT JOIN users pu ON pu.user_id = p.user_id`;
+    LEFT JOIN users pu ON pu.user_id = p.user_id
+    LEFT JOIN quotations q ON q.request_id = r.request_id AND q.provider_id = r.assigned_provider_id
+                          AND q.status IN ('SUBMITTED', 'ACCEPTED')
+    LEFT JOIN bookings b ON b.request_id = r.request_id`;
 
 // MySQL gives TIME as "14:00:00", the page only needs "14:00"
+// mysql2 gives DECIMAL as text ("1500.00"), so the amount is turned into a number
 let cleanRow = (row) => ({
     ...row,
     startTime: String(row.startTime).slice(0, 5),
-    endTime: String(row.endTime).slice(0, 5)
+    endTime: String(row.endTime).slice(0, 5),
+    quoteAmount: row.quoteAmount === null || row.quoteAmount === undefined ? null : Number(row.quoteAmount)
 });
 
 // POST /api/customer/requests
@@ -248,6 +255,11 @@ const cancelMyRequest = async (req, res) => {
         if (result.affectedRows === 0) {
             return res.status(409).json({ message: "This request can no longer be cancelled (status " + oldStatus + ")" });
         }
+        // a quotation that was waiting for the customer is closed too
+        await db.query(
+            "UPDATE quotations SET status = 'REJECTED', responded_at = CURRENT_TIMESTAMP WHERE request_id = ? AND status = 'SUBMITTED'",
+            [id]
+        );
         await db.query(
             "INSERT INTO service_events (request_id, actor_user_id, event_type, old_status, new_status, note) VALUES (?, ?, 'REQUEST_CANCELLED', ?, 'CANCELLED', ?)",
             [id, req.user.userId, oldStatus, reason]
@@ -268,4 +280,88 @@ const cancelMyRequest = async (req, res) => {
     }
 };
 
-module.exports = { createRequest, getMyRequests, getMyRequest, cancelMyRequest };
+// PATCH /api/customer/requests/:id/quotation
+// body: { decision: "ACCEPTED" }  or  { decision: "REJECTED", reason: "Too expensive" }
+// ACCEPTED -> quotation ACCEPTED, request BOOKED, a booking is created (all in one transaction)
+// REJECTED -> quotation REJECTED, the provider is excluded, the request is OPEN again for other providers
+const respondToQuotation = async (req, res) => {
+    let id = toId(req.params.id);
+    let { decision, reason } = req.body;
+    if (id === null) {
+        return res.status(400).json({ message: "Invalid request id" });
+    }
+    if (decision !== "ACCEPTED" && decision !== "REJECTED") {
+        return res.status(400).json({ message: "Decision must be ACCEPTED or REJECTED" });
+    }
+    let note = isText(reason) ? reason.trim().slice(0, 255) : null;
+
+    let connection = await db.getConnection();
+    try {
+        let [rows] = await connection.query(
+            `SELECT r.request_id, r.ticket_no, r.status, r.assigned_provider_id, r.preferred_date, r.preferred_start_time, r.preferred_end_time,
+                    q.quotation_id, q.amount, p.user_id AS providerUserId
+             FROM service_requests r
+             JOIN customer_profiles cp ON cp.customer_id = r.customer_id
+             LEFT JOIN quotations q ON q.request_id = r.request_id AND q.provider_id = r.assigned_provider_id AND q.status = 'SUBMITTED'
+             LEFT JOIN provider_profiles p ON p.provider_id = r.assigned_provider_id
+             WHERE r.request_id = ? AND cp.user_id = ?`,
+            [id, req.user.userId]
+        );
+        if (rows.length === 0) {
+            return res.status(404).json({ message: "Request not found" });
+        }
+        let row = rows[0];
+        if (row.status !== "QUOTE_SUBMITTED" || row.quotation_id === null) {
+            return res.status(409).json({ message: "There is no quotation waiting for your answer" });
+        }
+
+        await connection.beginTransaction();
+        // the status checks are inside the UPDATEs, so a double click cannot accept twice
+        let [quoteResult] = await connection.query(
+            "UPDATE quotations SET status = ?, responded_at = CURRENT_TIMESTAMP WHERE quotation_id = ? AND status = 'SUBMITTED'",
+            [decision, row.quotation_id]
+        );
+        if (quoteResult.affectedRows === 0) {
+            await connection.rollback();
+            return res.status(409).json({ message: "This quotation was already answered" });
+        }
+
+        if (decision === "ACCEPTED") {
+            await connection.query("UPDATE service_requests SET status = 'BOOKED' WHERE request_id = ? AND status = 'QUOTE_SUBMITTED'", [id]);
+            // booking_no must fit VARCHAR(20): temporary value first (15 characters), then BK-YYYYMMDD-NNNN (16 characters)
+            let temporary = "TMP" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            let [bookingResult] = await connection.query(
+                `INSERT INTO bookings (booking_no, request_id, quotation_id, scheduled_date, scheduled_start_time, scheduled_end_time, agreed_amount)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [temporary, id, row.quotation_id, row.preferred_date, row.preferred_start_time, row.preferred_end_time, Number(row.amount)]
+            );
+            let bookingId = bookingResult.insertId;
+            let bookingNo = "BK-" + todayText().replace(/-/g, "") + "-" + String(bookingId).padStart(4, "0");
+            await connection.query("UPDATE bookings SET booking_no = ? WHERE booking_id = ?", [bookingNo, bookingId]);
+            await logEvent(connection, { requestId: id, bookingId: bookingId, actorUserId: req.user.userId, type: "QUOTATION_ACCEPTED", oldStatus: "QUOTE_SUBMITTED", newStatus: "BOOKED" });
+            await notify(connection, row.providerUserId, "Quotation accepted",
+                "The customer accepted your quotation for " + row.ticket_no + ". Booking " + bookingNo + " is confirmed.", id, bookingId);
+            await connection.commit();
+            return res.json({ message: "Quotation accepted. Your booking " + bookingNo + " is confirmed.", bookingId: bookingId, bookingNo: bookingNo });
+        }
+
+        // REJECTED: back to OPEN for other providers, this provider will not see it again
+        await connection.query(
+            "UPDATE service_requests SET status = 'OPEN', assigned_provider_id = NULL, accepted_at = NULL WHERE request_id = ? AND status = 'QUOTE_SUBMITTED'",
+            [id]
+        );
+        await connection.query("INSERT INTO request_exclusions (request_id, provider_id, reason) VALUES (?, ?, 'QUOTE_REJECTED')", [id, row.assigned_provider_id]);
+        await logEvent(connection, { requestId: id, actorUserId: req.user.userId, type: "QUOTATION_REJECTED", oldStatus: "QUOTE_SUBMITTED", newStatus: "OPEN", note: note });
+        await notify(connection, row.providerUserId, "Quotation rejected",
+            "The customer rejected your quotation for " + row.ticket_no + (note ? ". Reason: " + note : "."), id);
+        await connection.commit();
+        res.json({ message: "Quotation rejected. Your request is open again for other providers." });
+    } catch (error) {
+        await connection.rollback();
+        serverError(res, error);
+    } finally {
+        connection.release();
+    }
+};
+
+module.exports = { createRequest, getMyRequests, getMyRequest, cancelMyRequest, respondToQuotation };

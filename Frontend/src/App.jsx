@@ -13,6 +13,8 @@ import ProviderRequests from "./Pages/ProviderRequests.jsx";
 import ProviderJobs from "./Pages/ProviderJobs.jsx";
 import CustomerRequests from "./Pages/CustomerRequests.jsx";
 import CustomerNewRequest from "./Pages/CustomerNewRequest.jsx";
+import CustomerBookings from "./Pages/CustomerBookings.jsx";
+import CustomerReceipt from "./Pages/CustomerReceipt.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute.jsx";
 
 const App = () => {
@@ -55,6 +57,12 @@ const App = () => {
             } />
             <Route path="/customer-requests" element={
                 <ProtectedRoute role="CUSTOMER"><CustomerRequests /></ProtectedRoute>
+            } />
+            <Route path="/customer-bookings" element={
+                <ProtectedRoute role="CUSTOMER"><CustomerBookings /></ProtectedRoute>
+            } />
+            <Route path="/customer-receipt/:id" element={
+                <ProtectedRoute role="CUSTOMER"><CustomerReceipt /></ProtectedRoute>
             } />
             <Route path="/customer-new-request" element={
                 <ProtectedRoute role="CUSTOMER"><CustomerNewRequest /></ProtectedRoute>

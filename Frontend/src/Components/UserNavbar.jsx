@@ -8,6 +8,7 @@ const navLinks = {
     CUSTOMER: [
         { name: "Dashboard", path: "/customer-dashboard" },
         { name: "My Requests", path: "/customer-requests" },
+        { name: "My Bookings", path: "/customer-bookings" },
         { name: "History", path: null }
     ],
     PROVIDER: [

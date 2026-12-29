@@ -60,8 +60,17 @@ An admin approves or rejects provider registrations, manages the service categor
 - Provider accepts a matching request; only the first provider can take it (atomic claim in one SQL UPDATE)
 - Provider declines a request (it is hidden for that provider) or withdraws before sending a quotation
 - Provider "My Jobs" page; the customer's phone and house number are shown only after accepting
+- Provider sends a quotation (amount and what is included)
+- Customer accepts or rejects the quotation; rejecting sends the request back to other providers
+- Accepting creates a booking with a booking number such as BK-20261218-0001; customer "My Bookings" page
+- Provider presses "I've Arrived", the customer presses "Confirm Arrival"
+- Provider can start the service only after the customer confirmed the arrival (status IN_PROGRESS)
+- Provider completes the service with work performed, materials used and notes
+- Customer sees the completion details; a payment request (PENDING) is created automatically after completion
+- Payment after completion: clearly labelled simulated eSewa / Khalti / QR payment (no real money)
+- Payment receipt with transaction reference; the booking becomes PAID
 
-The rest of the workflow (quotation, booking, arrival, completion, payment, reviews) is still to be built. I will update this file as each part is finished.
+The rest of the workflow (reviews, history, notifications and admin monitoring) is still to be built. I will update this file as each part is finished.
 
 ## Progress by supervisor meeting
 
@@ -71,7 +80,7 @@ The rest of the workflow (quotation, booking, arrival, completion, payment, revi
 | 2 | 2026-11-20 | ERD, wireframes and GitHub repository presented |
 | 3 | 2026-11-27 | WBS, Gantt chart and authentication presented |
 | 4 | 2026-12-04 | Service catalogue, provider profile and provider verification presented |
-| 5 | 2026-12-11 | Service requests, My Requests and provider matching |
+| 5 | 2026-12-11 | Service requests, provider matching, accept / decline and My Jobs |
 
 ## Main features planned
 
@@ -216,3 +225,20 @@ Accepting jobs (provider only)
 - `POST /api/provider/requests/:id/decline` with `{ "reason": "..." }`
 - `GET /api/provider/jobs` accepted requests and bookings of the provider
 - `POST /api/provider/jobs/:id/withdraw` gives an accepted request back before quoting
+
+Quotation and booking
+- `POST /api/provider/jobs/:id/quotation` with `{ "amount": 1500, "note": "..." }` (provider)
+- `PATCH /api/customer/requests/:id/quotation` with `{ "decision": "ACCEPTED" }` or `{ "decision": "REJECTED", "reason": "..." }` (customer)
+- `GET /api/customer/bookings`, `GET /api/customer/bookings/:id` (customer)
+
+Arrival and start (booking)
+- `PATCH /api/provider/bookings/:id/arrive` (provider)
+- `PATCH /api/customer/bookings/:id/confirm-arrival` (customer)
+- `PATCH /api/provider/bookings/:id/start` (provider, only after the confirmation)
+
+Completion
+- `PATCH /api/provider/bookings/:id/complete` with `{ "workPerformed": "...", "materialsUsed": "...", "completionNotes": "..." }`; creates the PENDING payment
+
+Payment (customer)
+- `POST /api/customer/bookings/:id/pay` with `{ "method": "ESEWA" }` (ESEWA, KHALTI or QR, simulated)
+- `GET /api/customer/bookings/:id/receipt`

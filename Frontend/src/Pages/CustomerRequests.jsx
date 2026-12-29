@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import UserNavbar from "../Components/UserNavbar.jsx";
 import { apiRequest, showMessage } from "../JS/api.js";
 import { niceDate } from "../JS/format.js";
@@ -23,6 +23,7 @@ const CustomerRequests = () => {
     const [requests, setRequests] = useState([]);
     const [selectedId, setSelectedId] = useState(null);
     const [filter, setFilter] = useState("ALL");
+    const navigate = useNavigate();
 
     let loadRequests = async () => {
         let result = await apiRequest("/api/customer/requests");
@@ -47,6 +48,28 @@ const CustomerRequests = () => {
         if (result.ok) {
             loadRequests();
         }
+    };
+
+    // accept or reject the provider's quotation
+    let answerQuotation = async (request, decision) => {
+        let reason = "";
+        if (decision === "ACCEPTED") {
+            if (!window.confirm("Accept the quotation of Rs. " + request.quoteAmount + " from " + request.providerName + "? This confirms the booking.")) {
+                return;
+            }
+        } else {
+            reason = window.prompt("Why are you rejecting this quotation? (optional) Your request will go to other providers.", "");
+            if (reason === null) {
+                return;
+            }
+        }
+        let result = await apiRequest("/api/customer/requests/" + request.id + "/quotation", "PATCH", { decision: decision, reason: reason });
+        showMessage(result);
+        if (result.ok && decision === "ACCEPTED") {
+            navigate("/customer-bookings");
+            return;
+        }
+        loadRequests();
     };
 
     let shown = requests.filter((request) =>
@@ -88,7 +111,9 @@ const CustomerRequests = () => {
                                         <td><span className={"badge status-" + request.status.toLowerCase()}>{statusText[request.status] || request.status}</span></td>
                                         <td>
                                             <div className="row-buttons">
-                                                <button className="small-button" onClick={() => setSelectedId(request.id)}>View</button>
+                                                <button className="small-button" onClick={() => setSelectedId(request.id)}>
+                                                    {request.status === "QUOTE_SUBMITTED" ? "View quotation" : "View"}
+                                                </button>
                                                 {CANCELLABLE.includes(request.status) &&
                                                     <button className="small-button danger" onClick={() => cancelRequest(request)}>Cancel</button>}
                                             </div>
@@ -121,6 +146,21 @@ const CustomerRequests = () => {
                             {selected.providerName && (<><dt>Provider</dt><dd>{selected.providerName}</dd></>)}
                             {selected.cancelReason && (<><dt>Cancel reason</dt><dd>{selected.cancelReason}</dd></>)}
                         </dl>
+                        {selected.status === "QUOTE_SUBMITTED" && (
+                            <div className="quote-card">
+                                <h3>Quotation from {selected.providerName}</h3>
+                                <p className="quote-amount">Rs. {selected.quoteAmount.toLocaleString("en-IN")}</p>
+                                <p><b>What is included:</b> {selected.quoteNote}</p>
+                                <p className="small-text">You pay only after the work is completed.</p>
+                                <div className="manage-buttons">
+                                    <button className="primary-button" onClick={() => answerQuotation(selected, "ACCEPTED")}>Accept quotation</button>
+                                    <button className="outline-button danger-outline" onClick={() => answerQuotation(selected, "REJECTED")}>Reject</button>
+                                </div>
+                            </div>
+                        )}
+                        {selected.status === "BOOKED" && (
+                            <p className="small-text">Booking {selected.bookingNo} is confirmed. <Link to="/customer-bookings">Open My Bookings</Link></p>
+                        )}
                         {selected.status === "ACCEPTED" && (
                             <p className="small-text">{selected.providerName} accepted your request and will send you a quotation (price) soon.</p>
                         )}

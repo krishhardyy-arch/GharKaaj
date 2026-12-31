@@ -1,5 +1,6 @@
 const db = require("../config/db");
 const { notify, logEvent } = require("../helpers/activity");
+const { ratingSelect, toRating } = require("../helpers/rating");
 
 // ------------------------------------------------------------------
 // Customer service requests (the "ticket"), wireframe 1.
@@ -62,7 +63,8 @@ const REQUEST_SELECT = `
            s.name AS serviceName, c.name AS categoryName, a.area_name AS areaName, a.city,
            pu.full_name AS providerName, pu.phone AS providerPhone,
            q.quotation_id AS quotationId, q.amount AS quoteAmount, q.note AS quoteNote, q.submitted_at AS quoteSubmittedAt,
-           b.booking_id AS bookingId, b.booking_no AS bookingNo, b.status AS bookingStatus
+           b.booking_id AS bookingId, b.booking_no AS bookingNo, b.status AS bookingStatus,
+           ${ratingSelect("r.assigned_provider_id")}
     FROM service_requests r
     JOIN customer_profiles cp ON cp.customer_id = r.customer_id
     JOIN services s ON s.service_id = r.service_id
@@ -80,7 +82,9 @@ let cleanRow = (row) => ({
     ...row,
     startTime: String(row.startTime).slice(0, 5),
     endTime: String(row.endTime).slice(0, 5),
-    quoteAmount: row.quoteAmount === null || row.quoteAmount === undefined ? null : Number(row.quoteAmount)
+    quoteAmount: row.quoteAmount === null || row.quoteAmount === undefined ? null : Number(row.quoteAmount),
+    providerAvgRating: toRating(row.providerAvgRating),
+    providerReviewCount: Number(row.providerReviewCount || 0)
 });
 
 // POST /api/customer/requests

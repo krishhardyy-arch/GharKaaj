@@ -1,5 +1,6 @@
 const db = require("../config/db");
 const { notify, logEvent } = require("../helpers/activity");
+const { ratingSelect, toRating } = require("../helpers/rating");
 
 // ------------------------------------------------------------------
 // Customer bookings. A booking is created when the customer accepts a quotation.
@@ -31,7 +32,9 @@ const BOOKING_SELECT = `
            s.name AS serviceName, c.name AS categoryName, a.area_name AS areaName, a.city,
            q.note AS quoteNote, p.provider_id AS providerId, pu.full_name AS providerName, pu.phone AS providerPhone,
            pay.payment_id AS paymentId, pay.status AS paymentStatus, pay.amount AS paymentAmount, pay.method AS paymentMethod,
-           pay.transaction_ref AS transactionRef, pay.paid_at AS paidAt
+           pay.transaction_ref AS transactionRef, pay.paid_at AS paidAt,
+           rv.rating AS reviewRating, rv.comment AS reviewComment, rv.created_at AS reviewedAt,
+           ${ratingSelect("p.provider_id")}
     FROM bookings b
     JOIN service_requests r ON r.request_id = b.request_id
     JOIN customer_profiles cp ON cp.customer_id = r.customer_id
@@ -41,7 +44,8 @@ const BOOKING_SELECT = `
     JOIN services s ON s.service_id = r.service_id
     JOIN service_categories c ON c.category_id = s.category_id
     JOIN service_areas a ON a.area_id = r.area_id
-    LEFT JOIN payments pay ON pay.booking_id = b.booking_id`;
+    LEFT JOIN payments pay ON pay.booking_id = b.booking_id
+    LEFT JOIN reviews rv ON rv.booking_id = b.booking_id`;
 
 // TIME -> "14:00", DECIMAL text -> number
 let cleanBooking = (row) => ({
@@ -49,7 +53,9 @@ let cleanBooking = (row) => ({
     startTime: hhmm(row.startTime),
     endTime: hhmm(row.endTime),
     agreedAmount: Number(row.agreedAmount),
-    paymentAmount: row.paymentAmount === null || row.paymentAmount === undefined ? null : Number(row.paymentAmount)
+    paymentAmount: row.paymentAmount === null || row.paymentAmount === undefined ? null : Number(row.paymentAmount),
+    providerAvgRating: toRating(row.providerAvgRating),
+    providerReviewCount: Number(row.providerReviewCount || 0)
 });
 
 // GET /api/customer/bookings
@@ -208,4 +214,51 @@ const getReceipt = async (req, res) => {
     }
 };
 
-module.exports = { getMyBookings, getMyBooking, confirmArrival, payBooking, getReceipt, BOOKING_SELECT, cleanBooking, serverError, toId };
+// POST /api/customer/bookings/:id/review   body: { rating: 1-5, comment: "..." }
+// Only after payment, and only once per booking (reviews.booking_id is UNIQUE). PAID -> REVIEWED.
+const reviewBooking = async (req, res) => {
+    let id = toId(req.params.id);
+    if (id === null) {
+        return res.status(400).json({ message: "Invalid booking id" });
+    }
+    let rating = Number(req.body.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return res.status(400).json({ message: "Please choose a rating from 1 to 5 stars" });
+    }
+    let comment = typeof req.body.comment === "string" ? req.body.comment.trim() : "";
+    if (comment.length > 1000) {
+        return res.status(400).json({ message: "Review must be 1000 characters or less" });
+    }
+
+    let connection = await db.getConnection();
+    try {
+        let [rows] = await connection.query(BOOKING_SELECT + " WHERE b.booking_id = ? AND cp.user_id = ?", [id, req.user.userId]);
+        if (rows.length === 0) {
+            return res.status(404).json({ message: "Booking not found" });
+        }
+        let booking = rows[0];
+        await connection.beginTransaction();
+        let [result] = await connection.query("UPDATE bookings SET status = 'REVIEWED' WHERE booking_id = ? AND status = 'PAID'", [id]);
+        if (result.affectedRows === 0) {
+            await connection.rollback();
+            return res.status(409).json({ message: booking.status === "REVIEWED" ? "You already reviewed this booking" : "You can review only after paying" });
+        }
+        await connection.query("INSERT INTO reviews (booking_id, rating, comment) VALUES (?, ?, ?)", [id, rating, comment || null]);
+        await logEvent(connection, { requestId: booking.requestId, bookingId: id, actorUserId: req.user.userId, type: "REVIEW_ADDED", oldStatus: "PAID", newStatus: "REVIEWED", note: rating + " stars" });
+        let [providerRows] = await connection.query("SELECT user_id FROM provider_profiles WHERE provider_id = ?", [booking.providerId]);
+        await notify(connection, providerRows[0].user_id, "New review",
+            "You received " + rating + " star" + (rating > 1 ? "s" : "") + " for " + booking.bookingNo + ".", booking.requestId, id);
+        await connection.commit();
+        res.status(201).json({ message: "Thank you! Your review was saved." });
+    } catch (error) {
+        await connection.rollback();
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ message: "You already reviewed this booking" });
+        }
+        serverError(res, error);
+    } finally {
+        connection.release();
+    }
+};
+
+module.exports = { getMyBookings, getMyBooking, confirmArrival, payBooking, getReceipt, reviewBooking, BOOKING_SELECT, cleanBooking, serverError, toId };

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import UserNavbar from "../Components/UserNavbar.jsx";
 import { apiRequest, showMessage } from "../JS/api.js";
 import { niceDate } from "../JS/format.js";
+import { RatingText } from "../Components/Stars.jsx";
 import "../CSS/dashboard.css";
 import "../CSS/adminManage.css";
 import "../CSS/providerPages.css";
@@ -149,6 +150,7 @@ const CustomerRequests = () => {
                         {selected.status === "QUOTE_SUBMITTED" && (
                             <div className="quote-card">
                                 <h3>Quotation from {selected.providerName}</h3>
+                                <RatingText rating={selected.providerAvgRating} count={selected.providerReviewCount} />
                                 <p className="quote-amount">Rs. {selected.quoteAmount.toLocaleString("en-IN")}</p>
                                 <p><b>What is included:</b> {selected.quoteNote}</p>
                                 <p className="small-text">You pay only after the work is completed.</p>

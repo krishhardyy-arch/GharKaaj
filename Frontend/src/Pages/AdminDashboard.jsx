@@ -23,8 +23,7 @@ const AdminDashboard = () => {
             role="ADMIN"
             heading="This is the admin dashboard."
             comingNext={[
-                "Monitor requests, bookings and payments",
-                "Manage users"
+                "Statistics dashboard"
             ]}
         >
             {counts && (

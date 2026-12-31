@@ -25,8 +25,8 @@ const CustomerDashboard = () => {
             role="CUSTOMER"
             heading="This is your customer dashboard."
             comingNext={[
-                "View quotations and bookings",
-                "Payment and service history"
+                "My Account settings",
+                "Cancel a booking before the provider arrives"
             ]}
         >
             {requests && (
@@ -41,6 +41,8 @@ const CustomerDashboard = () => {
                     <div className="manage-buttons">
                         <Link to="/customer-new-request" className="primary-button">Create a service request</Link>
                         <Link to="/customer-requests" className="outline-button">My requests</Link>
+                        <Link to="/customer-bookings" className="outline-button">My bookings</Link>
+                        <Link to="/customer-history" className="outline-button">History</Link>
                     </div>
                 </section>
             )}

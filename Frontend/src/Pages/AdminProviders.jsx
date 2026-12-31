@@ -152,6 +152,7 @@ const AdminProviders = () => {
                                 ? selected.skills.map((skill) => skill.name + " (" + skill.categoryName + ")").join(", ")
                                 : <span className="warning-text">No skills added yet</span>}</dd>
                             <dt>Experience</dt><dd>{selected.experienceYears} years</dd>
+                            <dt>Rating</dt><dd>{selected.reviewCount > 0 ? selected.averageRating + " / 5 (" + selected.reviewCount + " reviews)" : "No reviews yet"}</dd>
                             <dt>About</dt><dd>{selected.bio || "-"}</dd>
                             <dt>ID number</dt><dd>{selected.idDocumentNumber || <span className="warning-text">Not given</span>}</dd>
                             <dt>Service areas</dt>

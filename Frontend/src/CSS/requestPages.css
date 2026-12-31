@@ -248,3 +248,42 @@
         display: none !important;
     }
 }
+/* stars */
+.stars{
+    display: inline-flex;
+    gap: 1px;
+    vertical-align: middle;
+}
+.star{
+    color: #C9CFCD;
+    font-size: 1.05rem;
+    background: none;
+    border: none;
+    padding: 0;
+    line-height: 1;
+}
+.stars.clickable .star{
+    font-size: 1.8rem;
+    cursor: pointer;
+}
+.star.on{
+    color: #F3A72E;
+}
+.rating-text{
+    white-space: nowrap;
+}
+.review-card{
+    padding: 12px 0;
+    border-bottom: 1px solid #E3E8E6;
+}
+.review-card:last-child{
+    border-bottom: none;
+}
+.review-meta{
+    font-size: 0.85rem;
+    color: #3A4A4F;
+    margin-top: 4px;
+}
+/* account statuses (admin users page) */
+.status-active{ background-color: #E3F3EA; color: #17613B; }
+.status-suspended, .status-deactivated, .status-failed{ background-color: #FBE4E2; color: #A31F18; }

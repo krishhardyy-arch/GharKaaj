@@ -5,7 +5,9 @@ const catalogueRoutes = require("./routes/catalogueRoutes");
 const publicCatalogueRoutes = require("./routes/publicCatalogueRoutes");
 const providerRoutes = require("./routes/providerRoutes");
 const adminProviderRoutes = require("./routes/adminProviderRoutes");
+const adminMonitorRoutes = require("./routes/adminMonitorRoutes");
 const customerRoutes = require("./routes/customerRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 // server should not start without secret key
 if (!process.env.JWT_SECRET) {
@@ -26,8 +28,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/catalogue", publicCatalogueRoutes);
 app.use("/api/provider", providerRoutes);
 app.use("/api/customer", customerRoutes);
+app.use("/api/notifications", notificationRoutes);
 // providers route is written before /api/admin, so it is matched first
 app.use("/api/admin/providers", adminProviderRoutes);
+app.use("/api/admin/monitor", adminMonitorRoutes);
 app.use("/api/admin", catalogueRoutes);
 
 app.use("/api", (req, res) => {

@@ -6,13 +6,13 @@ import logo from "../Assets/images/gharkaaj-logo.png";
 const adminLinks = [
     { name: "Dashboard", path: "/admin-dashboard" },
     { name: "Providers", path: "/admin-providers" },
-    { name: "Users", path: null },
+    { name: "Users", path: "/admin-users" },
     { name: "Categories", path: "/admin-categories" },
     { name: "Services", path: "/admin-services" },
-    { name: "Requests", path: null },
-    { name: "Bookings", path: null },
-    { name: "Payments", path: null },
-    { name: "Reviews", path: null }
+    { name: "Requests", path: "/admin-requests" },
+    { name: "Bookings", path: "/admin-bookings" },
+    { name: "Payments", path: "/admin-payments" },
+    { name: "Reviews", path: "/admin-reviews" }
 ];
 const icons = {
     Dashboard: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",

@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { ratingSelect, toRating } = require("../helpers/rating");
 
 // ------------------------------------------------------------------
 // Provider profile: skills, service areas and weekly availability.
@@ -61,7 +62,8 @@ const loadProviderProfile = async (providerId) => {
                 p.verification_status, p.rejection_reason, p.verified_at,
                 p.is_accepting_requests, p.max_active_jobs,
                 u.full_name, u.email, u.phone, u.status AS account_status, u.created_at,
-                admin.full_name AS verified_by_name
+                admin.full_name AS verified_by_name,
+                ${ratingSelect("p.provider_id")}
          FROM provider_profiles p
          JOIN users u ON u.user_id = p.user_id
          LEFT JOIN users admin ON admin.user_id = p.verified_by
@@ -114,6 +116,8 @@ const loadProviderProfile = async (providerId) => {
         verifiedByName: row.verified_by_name,
         isAcceptingRequests: Boolean(row.is_accepting_requests),
         maxActiveJobs: row.max_active_jobs,
+        averageRating: toRating(row.providerAvgRating),
+        reviewCount: Number(row.providerReviewCount || 0),
         skills: skills,
         areas: areas,
         // MySQL gives TIME as "14:00:00", the page only needs "14:00"
@@ -375,7 +379,41 @@ const resubmitForVerification = async (req, res) => {
     }
 };
 
+// GET /api/provider/reviews   (the provider's own reviews, newest first; hidden ones are marked)
+const getMyReviews = async (req, res) => {
+    try {
+        let providerId = await findProviderId(req.user.userId);
+        if (providerId === null) {
+            return res.status(404).json({ message: "Provider profile not found" });
+        }
+        let [rows] = await db.query(
+            `SELECT rv.review_id AS id, rv.rating, rv.comment, rv.is_hidden AS isHidden, rv.created_at AS createdAt,
+                    b.booking_no AS bookingNo, s.name AS serviceName, cu.full_name AS customerName
+             FROM reviews rv
+             JOIN bookings b ON b.booking_id = rv.booking_id
+             JOIN quotations q ON q.quotation_id = b.quotation_id
+             JOIN service_requests r ON r.request_id = b.request_id
+             JOIN services s ON s.service_id = r.service_id
+             JOIN customer_profiles cp ON cp.customer_id = r.customer_id
+             JOIN users cu ON cu.user_id = cp.user_id
+             WHERE q.provider_id = ?
+             ORDER BY rv.created_at DESC, rv.review_id DESC`,
+            [providerId]
+        );
+        let profile = await loadProviderProfile(providerId);
+        res.json({
+            averageRating: profile.averageRating,
+            reviewCount: profile.reviewCount,
+            // only the first name of the customer is shown, for privacy
+            reviews: rows.map((row) => ({ ...row, isHidden: Boolean(row.isHidden), customerName: row.customerName.split(" ")[0] }))
+        });
+    } catch (error) {
+        serverError(res, error);
+    }
+};
+
 module.exports = {
+    getMyReviews,
     loadProviderProfile,
     getMyProviderProfile,
     updateMyDetails,

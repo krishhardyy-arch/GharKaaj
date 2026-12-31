@@ -8,9 +8,17 @@ import AdminDashboard from "./Pages/AdminDashboard.jsx";
 import AdminCategories from "./Pages/AdminCategories.jsx";
 import AdminServices from "./Pages/AdminServices.jsx";
 import AdminProviders from "./Pages/AdminProviders.jsx";
+import AdminUsers from "./Pages/AdminUsers.jsx";
+import AdminRequests from "./Pages/AdminRequests.jsx";
+import AdminBookings from "./Pages/AdminBookings.jsx";
+import AdminPayments from "./Pages/AdminPayments.jsx";
+import AdminReviews from "./Pages/AdminReviews.jsx";
 import ProviderProfile from "./Pages/ProviderProfile.jsx";
 import ProviderRequests from "./Pages/ProviderRequests.jsx";
 import ProviderJobs from "./Pages/ProviderJobs.jsx";
+import ProviderReviews from "./Pages/ProviderReviews.jsx";
+import ProviderHistory from "./Pages/ProviderHistory.jsx";
+import CustomerHistory from "./Pages/CustomerHistory.jsx";
 import CustomerRequests from "./Pages/CustomerRequests.jsx";
 import CustomerNewRequest from "./Pages/CustomerNewRequest.jsx";
 import CustomerBookings from "./Pages/CustomerBookings.jsx";
@@ -45,6 +53,21 @@ const App = () => {
             <Route path="/admin-providers" element={
                 <ProtectedRoute role="ADMIN"><AdminProviders /></ProtectedRoute>
             } />
+            <Route path="/admin-users" element={
+                <ProtectedRoute role="ADMIN"><AdminUsers /></ProtectedRoute>
+            } />
+            <Route path="/admin-requests" element={
+                <ProtectedRoute role="ADMIN"><AdminRequests /></ProtectedRoute>
+            } />
+            <Route path="/admin-bookings" element={
+                <ProtectedRoute role="ADMIN"><AdminBookings /></ProtectedRoute>
+            } />
+            <Route path="/admin-payments" element={
+                <ProtectedRoute role="ADMIN"><AdminPayments /></ProtectedRoute>
+            } />
+            <Route path="/admin-reviews" element={
+                <ProtectedRoute role="ADMIN"><AdminReviews /></ProtectedRoute>
+            } />
             <Route path="/provider-profile" element={
                 <ProtectedRoute role="PROVIDER"><ProviderProfile /></ProtectedRoute>
             } />
@@ -54,6 +77,15 @@ const App = () => {
             } />
             <Route path="/provider-jobs" element={
                 <ProtectedRoute role="PROVIDER"><ProviderJobs /></ProtectedRoute>
+            } />
+            <Route path="/provider-reviews" element={
+                <ProtectedRoute role="PROVIDER"><ProviderReviews /></ProtectedRoute>
+            } />
+            <Route path="/provider-history" element={
+                <ProtectedRoute role="PROVIDER"><ProviderHistory /></ProtectedRoute>
+            } />
+            <Route path="/customer-history" element={
+                <ProtectedRoute role="CUSTOMER"><CustomerHistory /></ProtectedRoute>
             } />
             <Route path="/customer-requests" element={
                 <ProtectedRoute role="CUSTOMER"><CustomerRequests /></ProtectedRoute>

@@ -69,8 +69,15 @@ An admin approves or rejects provider registrations, manages the service categor
 - Customer sees the completion details; a payment request (PENDING) is created automatically after completion
 - Payment after completion: clearly labelled simulated eSewa / Khalti / QR payment (no real money)
 - Payment receipt with transaction reference; the booking becomes PAID
+- Customer rates (1 to 5 stars) and reviews the provider after payment, once per booking
+- Provider average rating shown to customers on quotations and bookings; provider sees own reviews
+- Customer service history and provider job history with total earnings
+- In-app notifications with a bell counter (accepted, quotation, booking, arrival, completion, payment, review)
+- Admin user management: search, filter by role, suspend and activate accounts
+- Admin monitoring of requests and bookings with search and status filters
+- Admin payments list and review moderation (hide / show a review)
 
-The rest of the workflow (reviews, history, notifications and admin monitoring) is still to be built. I will update this file as each part is finished.
+The rest of the workflow (statistics, account settings and booking cancellation) is still to be built. I will update this file as each part is finished.
 
 ## Progress by supervisor meeting
 
@@ -242,3 +249,16 @@ Completion
 Payment (customer)
 - `POST /api/customer/bookings/:id/pay` with `{ "method": "ESEWA" }` (ESEWA, KHALTI or QR, simulated)
 - `GET /api/customer/bookings/:id/receipt`
+
+Reviews
+- `POST /api/customer/bookings/:id/review` with `{ "rating": 5, "comment": "..." }` (customer, after payment)
+- `GET /api/provider/reviews` (provider)
+
+History and notifications
+- `GET /api/customer/history`, `GET /api/provider/history`
+- `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `PATCH /api/notifications/read-all` (any user)
+
+Admin monitoring
+- `GET /api/admin/monitor/users?role=&status=&search=`, `PATCH /api/admin/monitor/users/:id/status` with `{ "status": "SUSPENDED" }`
+- `GET /api/admin/monitor/requests?status=&search=`, `GET /api/admin/monitor/bookings?status=&search=`
+- `GET /api/admin/monitor/payments?status=`, `GET /api/admin/monitor/reviews`, `PATCH /api/admin/monitor/reviews/:id/visibility` with `{ "isHidden": true }`

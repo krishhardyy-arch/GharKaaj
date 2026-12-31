@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import DashboardBase from "../Components/DashboardBase.jsx";
 import { apiRequest } from "../JS/api.js";
 import "../CSS/providerPages.css";
+import "../CSS/requestPages.css";
+import { RatingText } from "../Components/Stars.jsx";
 
 const ProviderDashboard = () => {
     const [profile, setProfile] = useState(null);
@@ -23,8 +25,8 @@ const ProviderDashboard = () => {
             role="PROVIDER"
             heading="This is your service provider dashboard."
             comingNext={[
-                "Send quotations",
-                "Job history and ratings"
+                "Admin monitoring and statistics (admin)",
+                "My Account settings"
             ]}
         >
             {profile && (
@@ -36,6 +38,7 @@ const ProviderDashboard = () => {
                         <div className="summary-box"><span>Working times</span><b>{profile.availability.length}</b></div>
                         <div className="summary-box"><span>New requests</span><b>{profile.isAcceptingRequests ? "On" : "Off"}</b></div>
                     </div>
+                    <p>Your rating: <RatingText rating={profile.averageRating} count={profile.reviewCount} /></p>
                     {(profile.skills.length === 0 || profile.areas.length === 0) && (
                         <p className="warning-text">Add your skills and service areas so the admin can approve your account.</p>
                     )}

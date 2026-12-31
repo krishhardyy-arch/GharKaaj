@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import UserNavbar from "../Components/UserNavbar.jsx";
 import { apiRequest, showMessage } from "../JS/api.js";
 import { niceDate } from "../JS/format.js";
+import Stars, { RatingText } from "../Components/Stars.jsx";
 import "../CSS/dashboard.css";
 import "../CSS/adminManage.css";
 import "../CSS/providerPages.css";
@@ -27,6 +28,7 @@ const STEP_NAMES = ["Booked", "Arrived", "In progress", "Completed", "Paid", "Re
 const CustomerBookings = () => {
     const [bookings, setBookings] = useState(null);
     const [paying, setPaying] = useState(null);   // { bookingId, method } while the payment box is open
+    const [reviews, setReviews] = useState({});   // { bookingId: { rating, comment } } typed by the customer
     const navigate = useNavigate();
 
     let loadBookings = async () => {
@@ -52,6 +54,22 @@ const CustomerBookings = () => {
         } else {
             loadBookings();
         }
+    };
+
+    let changeReview = (bookingId, field, value) => {
+        setReviews({ ...reviews, [bookingId]: { rating: 0, comment: "", ...reviews[bookingId], [field]: value } });
+    };
+
+    // rating and review after payment (only once per booking)
+    let sendReview = async (booking) => {
+        let form = reviews[booking.id] || { rating: 0, comment: "" };
+        if (form.rating < 1) {
+            alert("Please choose 1 to 5 stars");
+            return;
+        }
+        let result = await apiRequest("/api/customer/bookings/" + booking.id + "/review", "POST", form);
+        showMessage(result);
+        loadBookings();
     };
 
     // the provider pressed "I've Arrived"; the customer confirms it
@@ -99,7 +117,11 @@ const CustomerBookings = () => {
                                 </div>
                             )}
                             <dl className="detail-list">
-                                <dt>Provider</dt><dd>{booking.providerName} (<a href={"tel:" + booking.providerPhone}>{booking.providerPhone}</a>)</dd>
+                                <dt>Provider</dt>
+                                <dd>
+                                    {booking.providerName} (<a href={"tel:" + booking.providerPhone}>{booking.providerPhone}</a>){" "}
+                                    <RatingText rating={booking.providerAvgRating} count={booking.providerReviewCount} />
+                                </dd>
                                 <dt>Scheduled</dt><dd>{niceDate(booking.scheduledDate)}, {booking.startTime} - {booking.endTime}</dd>
                                 <dt>Agreed price</dt><dd><b>Rs. {booking.agreedAmount.toLocaleString("en-IN")}</b> ({booking.quoteNote})</dd>
                                 <dt>Address</dt><dd>{booking.houseNumber}, {booking.street}{booking.landmark ? ", " + booking.landmark : ""}, {booking.areaName}, {booking.city}</dd>
@@ -160,6 +182,21 @@ const CustomerBookings = () => {
                                         </div>
                                     )}
                                 </div>
+                            )}
+                            {booking.status === "PAID" && (
+                                <div className="action-box">
+                                    <p><b>How was the service?</b> Rate {booking.providerName}.</p>
+                                    <Stars value={(reviews[booking.id] || {}).rating || 0} onChange={(number) => changeReview(booking.id, "rating", number)} />
+                                    <div className="form-field section-gap">
+                                        <label htmlFor={"comment-" + booking.id}>Review (optional)</label>
+                                        <textarea id={"comment-" + booking.id} rows="2" maxLength="1000" placeholder="What went well? What could be better?"
+                                            value={(reviews[booking.id] || {}).comment || ""} onChange={(e) => changeReview(booking.id, "comment", e.target.value)} />
+                                    </div>
+                                    <button className="primary-button section-gap" onClick={() => sendReview(booking)}>Submit review</button>
+                                </div>
+                            )}
+                            {booking.status === "REVIEWED" && (
+                                <p className="small-text">Your review: <Stars value={booking.reviewRating} /> {booking.reviewComment}</p>
                             )}
                             {(booking.status === "PAID" || booking.status === "REVIEWED") && (
                                 <p className="small-text">
